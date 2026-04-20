@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\KhatmaRequest;
 use App\Services\KhatmaService;
+use App\Helpers\ApiResponse;
+use App\Http\Resources\KhatmaResource;
+
 
 
 class KhatmaController extends Controller
@@ -17,36 +20,37 @@ class KhatmaController extends Controller
 
     public function store(KhatmaRequest $request)
     {
-        
+
 
         $khatma = $this->khatmaService->createKhatma($request->validated());
-        return response()->json($khatma, 201);
+        return ApiResponse::success( new KhatmaResource( $khatma),201);
     }
     public function show($id)
     {
         $khatma = $this->khatmaService->getKhatmaById($id);
         if ($khatma) {
-            return response()->json($khatma);
+           return ApiResponse::success( new KhatmaResource( $khatma));
         }
-        return response()->json(['message' => 'Khatma not found'], 404);
+
+        return ApiResponse::error( 'khatma Not found',404);
     }
     public function update(KhatmaRequest $request, $id)
     {
-       
+
 
         $khatma = $this->khatmaService->updateKhatma($id, $request->validated());
         if ($khatma) {
-            return response()->json($khatma);
+             return  ApiResponse::success( new KhatmaResource( $khatma),200);
         }
-        return response()->json(['message' => 'Khatma not found'], 404);
+        return ApiResponse::error( 'khatma Not found',404);
     }
     public function destroy($id)
     {
         $deleted = $this->khatmaService->deleteKhatma($id);
-        if ($deleted) {
-            return response()->json(['message' => 'Khatma deleted']);
+        if (!$deleted) {
+            return ApiResponse::error( 'khatma Not found',404);
         }
-        return response()->json(['message' => 'Khatma not found'], 404);
+       return ApiResponse::success( null,200);
     }
 
 
