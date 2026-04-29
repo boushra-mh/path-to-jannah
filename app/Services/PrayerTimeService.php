@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
@@ -19,8 +20,13 @@ class PrayerTimeService
         if ($data['type'] === 'auto') {
             $position = Location::get($ip);
 
-            $city = $position->city ?? 'Damascus';
-            $country = $position->countryName ?? 'Syria';
+            if ($position) {
+                $city = $position->cityName;
+                $country = $position->countryName;
+            } else {
+                $city = 'Damascus';
+                $country = 'Syria';
+            }
         }
 
         $response = Http::withoutVerifying()->get(
@@ -35,7 +41,24 @@ class PrayerTimeService
         return [
             'city' => $city,
             'country' => $country,
-            'api_response' => $response->json()
+            'timings' => $response['data']['timings'] ?? []
+        ];
+    }
+
+    public function getQibla($lat, $lng)
+    {
+        if (!$lat || !$lng) {
+            throw new \InvalidArgumentException('lat and lng are required');
+        }
+
+        $response = Http::withoutVerifying()->get(
+            "https://api.aladhan.com/v1/qibla/$lat/$lng"
+        );
+
+        return [
+            'lat' => $lat,
+            'lng' => $lng,
+            'direction' => $response['data']['direction'] ?? null
         ];
     }
 }
